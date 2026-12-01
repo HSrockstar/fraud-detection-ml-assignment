@@ -1,0 +1,75 @@
+{
+  "evaluation_scope": "同一 20% 留出集早前已用于课程首轮模型评估；本次规则与基模型迭代数冻结后一次评估",
+  "results": {
+    "零标记线上零售": {
+      "rows": 19058,
+      "frauds": 22,
+      "normals": 19036,
+      "baseline_auc": 0.81527345317007,
+      "adjusted_auc": 0.8193781161053697,
+      "delta": 0.004104662935299652,
+      "paired_bootstrap_95pct": [
+        -0.0019832637681713146,
+        0.010374183365489316
+      ]
+    },
+    "0或1标记线上零售": {
+      "rows": 28566,
+      "frauds": 105,
+      "normals": 28461,
+      "baseline_auc": 0.8831239406974624,
+      "adjusted_auc": 0.8843794599460247,
+      "delta": 0.0012555192485623756,
+      "paired_bootstrap_95pct": [
+        -0.0002623640370029795,
+        0.002772800206129999
+      ]
+    },
+    "全部线上零售": {
+      "rows": 31141,
+      "frauds": 345,
+      "normals": 30796,
+      "baseline_auc": 0.9483497762743514,
+      "adjusted_auc": 0.9487386843011796,
+      "delta": 0.00038890802682822745,
+      "paired_bootstrap_95pct": [
+        -0.00012809399300867664,
+        0.0008649956421970666
+      ]
+    },
+    "全体": {
+      "rows": 139992,
+      "frauds": 2338,
+      "normals": 137654,
+      "baseline_auc": 0.9541216598122445,
+      "adjusted_auc": 0.9541811809858424,
+      "delta": 5.952117359786513e-05,
+      "paired_bootstrap_95pct": [
+        -1.0856570713160818e-05,
+        0.00012851459075997876
+      ]
+    }
+  },
+  "kaggle_submission": {
+    "competition": "playground-series-s6e11",
+    "reference": 58708292,
+    "status": "COMPLETE",
+    "public_score": 0.95109,
+    "file": "submissions/xgb_cat_70_30_zero_flag_recency.csv",
+    "submission_sha256": "922b06cdc9ef30cc9632cc0d37a3c97e7aff72e5b8caff26d75a77d17012d033",
+    "frozen_rule_sha256": "77ac6a05765ed12496b201e7ede8088349d309a7d8a657e509bf7fcb09d30fac",
+    "updated_rows": 41010,
+    "baseline_reference": 58671711,
+    "baseline_public_score": 0.95132,
+    "delta_vs_original_70_30": -0.00023,
+    "other_best_reference": 58703492,
+    "other_best_public_score": 0.95146,
+    "delta_vs_other_best": -0.00037,
+    "kaggle_submission_date": "2026-11-22 07:06:56.057000",
+    "checked_at_utc": "2026-11-22T07:07:55.2919368Z"
+  },
+  "source_files": {
+    "artifacts\\retail_zero_flag_holdout\\留出集验证结果.json": "bd2e279ec4f4cfd80b0eea864601b008e2bb7b93c9f743b6cf65939aa396110c",
+    "artifacts\\retail_zero_flag_holdout\\kaggle\\Kaggle提交结果.json": "54bc464a2b22f9dc496af9c9d41b4b698cd4b3c64856c75ba15579743c536700"
+  }
+}

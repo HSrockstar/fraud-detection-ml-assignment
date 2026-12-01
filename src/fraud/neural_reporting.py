@@ -49,10 +49,10 @@ def append_blocks(blocks):
     env=load("environment.json")
     def para(text):blocks.append({"type":"paragraph","text":text})
     def table(headers,rows):blocks.append({"type":"table","headers":headers,"rows":rows})
-    blocks.append({"type":"heading","level":2,"text":"7 深度学习分类与第二轮融合"})
+    blocks.append({"type":"heading","level":3,"text":"2.6.3  深度学习分类与第二轮融合"})
     actual_gpu=results["mlp"]["folds"][0]["training_device"]
     para(f"第二轮在 {actual_gpu} 上比较 MLP、FT-Transformer 和 TabM，显存峰值及每轮耗时另见硬件实测记录。")
-    para("连续数值在每次实际训练数据内拟合中位数填补和正态分位数变换，布尔标记保留 0/1，字符串类别建立训练词表并为未知值预留编号。MLP 使用类别嵌入与 256、128、64 单元的全连接层。FT-Transformer 将各字段编码为 token，以 3 层、64 维、4 个注意力头学习字段交互。TabM 使用官方实现，设置 16 个共享参数成员、3 层 128 维网络和分段线性数值嵌入。")
+    para("连续数值在每次实际训练数据内拟合中位数填补和正态分位数变换，布尔标记保留 0/1，字符串类别建立训练词表并为未知值预留编号。MLP 使用类别嵌入与 256、128、64 单元的全连接层。FT-Transformer 将各字段编码为 token，以 3 层、64 维、4 个注意力头学习字段交互[8]。TabM 使用官方实现，设置 16 个共享参数成员、3 层 128 维网络和分段线性数值嵌入[9]。")
     para(f"三种方法均采用 AdamW、二元交叉熵和 BF16 混合精度。最多训练 {cfg['max_epochs']} 轮，根据外层训练折内部 10% 样本的 AUC 早停，再以选定轮数重训完整外层训练折。外层验证样本只用于生成 OOF 预测；TabM 对成员概率取平均。完整配置、逐轮损失、早停 AUC、GPU 型号和显存峰值均保存。")
     para(f"神经网络环境为 PyTorch {env['torch']}、CUDA {env['torch_cuda']}、tabm {env['packages']['tabm']} 与 rtdl-revisiting-models {env['packages']['rtdl-revisiting-models']}。训练使用 BF16，评估与提交预测使用 FP32，以减少低精度输出造成的排序并列。")
     table(["方案","OOF AUC","OOF AP","OOF F1","CV耗时 秒"],[[LABELS[row['name']],f"{row['roc_auc']:.6f}",f"{row['average_precision']:.6f}",f"{row['f1']:.4f}",f"{row['training_seconds']:.1f}" if pd.notna(row.get('training_seconds',np.nan)) else ("沿用首轮" if row['name']=="tree_round1" else "组合预测")] for _,row in comparison.iterrows()])
@@ -62,13 +62,16 @@ def append_blocks(blocks):
     blocks.append({"type":"figure","path":"figures/neural_learning_curves.png","caption":"图 8 神经网络内部验证曲线"})
     blocks.append({"type":"figure","path":"figures/neural_comparison.png","caption":"图 9 相同开发集划分下的树模型与神经网络比较"})
     weights=" + ".join(f"{LABELS[name]} × {weight:.1f}" for name,weight in selection["weights"].items())
-    para(f"融合将首轮树模型组合作为一路预测，与三种网络组成四路非负权重网格，步长为 0.1，共比较 {selection['candidate_count']} 组。至少提升 0.00005 AUC 且至少两折同向改善时才采用新融合，否则保留原方案。选择结果为 {weights}，开发集 OOF AUC={selection['oof_metrics']['roc_auc']:.6f}，相对首轮变化 {selection['auc_improvement']:+.6f}。三折 AUC 变化分别为 "+"、".join(f"{change:+.6f}" for change in selection["fold_auc_changes"])+"。")
+    para(f"融合将首轮树模型组合作为一路预测，与三种网络组成四路非负权重网格，步长为 0.1，共比较 {selection['candidate_count']} 组。至少提升 0.00005 AUC 且至少两折同向改善时才采用新融合，否则保留原方案。选择结果为 {weights}，开发集 OOF AUC={selection['oof_metrics']['roc_auc']:.6f}，相对首轮变化 {selection['auc_improvement']:+.6f}。三折 AUC 变化分别为 "+"、".join(f"提高 {change:.6f}" if change >= 0 else f"下降 {abs(change):.6f}" for change in selection["fold_auc_changes"])+"。")
     para("第二轮沿用开发集固定三折完成模型与权重选择，表中均为开发集 OOF 成绩。首轮独立测试结果另列。选定方案后，用全部官方有标签样本训练比赛模型并生成提交文件。")
     if (REPORTS/"finalization.json").exists():
         final=load("finalization.json")
         cv_minutes=sum(result["total_seconds"] for result in results.values())/60
         full_minutes=sum(row["training_seconds"] for row in final["training"].values())/60
         para(f"三种网络的三折流程实测合计 {cv_minutes:.1f} 分钟，全量模型拟合另用 {full_minutes:.1f} 分钟。MLP、FT-Transformer、TabM 的全量训练轮数分别为 {final['epochs']['mlp']}、{final['epochs']['ft_transformer']}、{final['epochs']['tabm']}；均保留可重载权重和单模型比赛预测。融合搜索、文件核验和报告生成耗时另计。")
+        submitted=final.get("kaggle_submission")
+        if submitted and submitted.get("status")=="COMPLETE":
+            para(f"第二轮融合已完成实际提交，公榜 AUC 为 {submitted['public_score']:.5f}，首轮为 {submitted['previous_submission_public_score']:.5f}，{'提高' if submitted['score_delta_vs_previous'] >= 0 else '下降'} {abs(submitted['score_delta_vs_previous']):.5f}。开发集的小幅提升没有延续到此次公榜评估，说明互补信息带来的收益随评估样本而变化。")
 
 
 def run():

@@ -93,7 +93,7 @@ XGBoost 和 CatBoost 必须通过实际 GPU 训练自检。正式实验遇到 GP
 
 首轮结果见 `reports/model_comparison.csv`、`reports/holdout_metrics.json`、`reports/selection.json` 和 `reports/verification.json`；第二轮结果另存于 `reports/round2/`。报告保留模板章节并改为分类任务；组员分工按用户要求暂时留白。
 
-Word 报告根据 `reports/report_content.json` 和教师 DOCX 模板生成。需要重建时，在具备 `requirements-docs.txt` 中可选依赖的 Python 中运行 `scripts/build_docx.py`；本次交付使用 Codex 文档运行时构建并渲染核验。报告与代码的课程要求对应关系见 `docs/作业要求核对.md`。提交前须补齐当前按要求留白的分工栏。
+Word 报告根据 `reports/report_content.json` 和 `作业要求/分类实验报告样式模板.docx` 生成。该样式模板依据用户提供的上次 XACLE 报告提取，保留标题层级、三线表、正文与页码格式；教师原始模板保留。需要重建时，在具备 `requirements-docs.txt` 中可选依赖的 Python 中运行 `scripts/build_docx.py`；本次交付使用 Codex 文档运行时构建，并经 Word 渲染核验。报告与代码的课程要求对应关系见 `docs/作业要求核对.md`。提交前须补齐当前按要求留白的分工栏。
 
 `scripts/package_assignment.py` 在实验和文档核验通过后创建作业 ZIP。ZIP 内的 `实验报告/` 保存报告与结果快照，重新运行源码时写入新的 `reports/`。包内同时保留 `experiments/s6e11/` 的脚本、说明和最终公开融合 CSV。提交包不包含原始数据与模型权重；恢复数据后运行 `all` 可重建课程主实验，后续五折实验另按其目录说明运行。
 

@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "checked_at_utc": "2026-11-24T02:40:23.491599+00:00",
+  "checked_at_utc": "2026-12-01T15:18:19.571858+00:00",
   "pages": 14,
   "visually_reviewed_pages": [
     1,
@@ -18,28 +18,31 @@
     13,
     14
   ],
-  "docx_sha256": "abfb6ccfb0fbf7e8e94fdc5aeafab4cf1d769575c475831f47ef394b8278bda9",
-  "template_sha256": "4b6dccd77acfe138ec94b89c88e0ec1730d2e65c55b5b46c5f94cc1cafac1957",
-  "content_source_sha256": "27fbd98f37ad5b0f1c70ed2202d3a5dc9d20f46692dbe5b6d41e1214adf4d6f6",
-  "markdown_sha256": "2ffd99bbf08f082d4cc7dbd193e369a920d7c794bf2dd6e462f1a48077963285",
+  "docx_sha256": "831818d4b625231e38cb98a553155b893e4722fb4c0be2d22bb86cb6bd54e98f",
+  "template_sha256": "564c4a703d0667a3cec0cf3ea419d4d854c3479b29fa3eff4f7eb57a4b6d98d4",
+  "layout_reference_sha256": "d6a19e149f2f8c26a3ae31e9f46767641a4feaf431052580b2c31388ebc475ce",
+  "content_source_sha256": "390cc81cdb883a7fa5a92fd0aedaf713a8495489f8408cdb7c6a9aef5f47b918",
+  "markdown_sha256": "f45c8a0e595fee07a4254d0b0a2eb08a899e9bbfb02ba166b4e7721dfe2ddee6",
   "template_structure": {
     "original_styles_preserved": true,
     "section_geometry_preserved": true,
     "figure_count": 10,
+    "table_count": 10,
+    "native_equation_count": 6,
     "preserve_only_parts_unchanged": true
   },
   "content_source_matches_docx": true,
-  "renderer": "Microsoft Word 16.0 read-only PDF export; bundled render_docx.py rasterizer",
-  "python": "3.12.14",
+  "renderer": "Microsoft Word read-only PDF export with field update; bundled Poppler rasterizer",
+  "python": "3.12.16",
   "packages": {
     "python-docx": "1.2.0",
     "lxml": "6.1.1",
     "Pillow": "13.0.0"
   },
   "notes": [
-    "全部 14 页逐页检查，表格跨页重复表头，图文和引用显示正常。",
-    "补入数值档位、GLM 起点、公开 OOF、自训加性网络与最新公开预测融合。",
-    "最高实测公榜分及公开来源已与 API 记录核对，三折与五折结果分列。",
-    "四人姓名学号和教师模板保留，分工按原约定留白。"
+    "全部14页逐页检查，表头重复、公式、图片、页码与参考文献显示正常。",
+    "正文与 Markdown、JSON 内容源一致，报告生成代码和提取样式模板同步维护。",
+    "补齐第二轮公榜、GLM起点融合、公开混合方案、未提交调权候选与分组诊断；公榜沿用截至2026-11-24的归档记录。",
+    "本轮未重新训练、未查询或提交Kaggle；保留四名成员并沿用分工留白。"
   ]
 }
