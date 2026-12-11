@@ -13,9 +13,42 @@ import torch
 from sklearn.metrics import roc_auc_score
 
 from .common import ID, ROOT, TARGET, timestamp, write_json
+from .paths import PROJECT_ROOT, RAW_DATA
 from .evaluation import f1_threshold, metrics
 from .neural import fit_network, predict_frame, restore_network
 from .neural_experiments import ARTIFACTS, REPORTS, data, load_bundle, neural_config, save_bundle
+
+
+ROUND1_FILES = (
+    "reports/holdout_metrics.json",
+    "reports/selection.json",
+    "artifacts/splits.parquet",
+    "artifacts/selected_oof.parquet",
+    "submissions/round1_best.csv",
+)
+
+
+def round1_file_record(name):
+    path = ROOT / name
+    with path.open("rb") as stream:
+        return {"sha256": hashlib.file_digest(stream, "sha256").hexdigest(), "bytes": path.stat().st_size}
+
+
+def verify_round1_protocol(path):
+    protocol = json.loads(path.read_text(encoding="utf-8"))
+    for name in ROUND1_FILES:
+        if protocol.get(name) != round1_file_record(name):
+            raise ValueError(f"首轮冻结文件发生变化：{name}")
+
+
+def freeze_round1():
+    path = REPORTS / "protocol.json"
+    if path.exists():
+        verify_round1_protocol(path)
+        return
+    protocol = {name: round1_file_record(name) for name in ROUND1_FILES}
+    protocol["protocol"] = "第二轮仅使用原开发集固定三折，首轮独立测试集不重复选型；保留以上首轮结果。"
+    write_json(path, protocol)
 
 
 def aligned_oof():
@@ -33,6 +66,7 @@ def aligned_oof():
 
 
 def blend():
+    freeze_round1()
     path = REPORTS / "selection.json"
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
@@ -130,7 +164,7 @@ def finalize():
         raise ValueError("首轮提交的测试样本顺序不同")
     test_probabilities["tree_round1"] = base[TARGET].to_numpy()
     probability = sum(test_probabilities[name]*weight for name,weight in selection["weights"].items())
-    sample = pd.read_csv(ROOT / "data/raw/sample_submission.csv")
+    sample = pd.read_csv(RAW_DATA / "sample_submission.csv")
     submission = pd.DataFrame({ID:test[ID],TARGET:probability})
     if not np.array_equal(submission[ID],sample[ID]) or submission.columns.tolist()!=sample.columns.tolist() or not np.isfinite(probability).all() or not submission[TARGET].between(0,1).all():
         raise ValueError("第二轮提交格式或概率无效")
@@ -170,10 +204,7 @@ def verify():
     dev,folds,train,test = data()
     features=train.columns.drop([ID,TARGET]).tolist()
     checks=[]
-    protocol=json.loads((REPORTS/"protocol.json").read_text(encoding="utf-8"))
-    for name,record in protocol.items():
-        if isinstance(record,dict) and "sha256" in record:
-            assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==record["sha256"],f"首轮冻结文件发生变化: {name}"
+    verify_round1_protocol(REPORTS / "protocol.json")
     checks.append("首轮数据划分、OOF、留出集成绩和提交文件校验值保持一致")
     selection=json.loads((REPORTS/"selection.json").read_text(encoding="utf-8"))
     comparison=pd.read_parquet(ARTIFACTS/"comparison_oof.parquet")
@@ -192,7 +223,7 @@ def verify():
     for kind in neural_config()["models"]:
         result=json.loads((REPORTS / f"{kind}.json").read_text(encoding="utf-8"))
         assert result["signature"]["configuration"]==neural_config(),f"{kind} 当前配置与训练记录不同"
-        assert result["signature"]["source_sha256"]==hashlib.sha256((ROOT/"src/fraud/neural.py").read_bytes()).hexdigest(),f"{kind} 训练实现已改变"
+        assert result["signature"]["source_sha256"]==hashlib.sha256((PROJECT_ROOT/"src/fraud/neural.py").read_bytes()).hexdigest(),f"{kind} 训练实现已改变"
         oof=pd.read_parquet(ARTIFACTS / kind / "oof.parquet")
         assert np.array_equal(oof[ID],dev[ID]) and np.array_equal(oof.fold,folds)
         assert np.array_equal(oof[TARGET],dev[TARGET]) and np.isfinite(oof.probability).all()
@@ -209,7 +240,7 @@ def verify():
         del model,bundle
         gc.collect();torch.cuda.empty_cache()
     submission=pd.read_csv(ROOT / "submissions/round2_best.csv")
-    sample=pd.read_csv(ROOT / "data/raw/sample_submission.csv")
+    sample=pd.read_csv(RAW_DATA / "sample_submission.csv")
     assert submission.shape==sample.shape and submission.columns.tolist()==sample.columns.tolist()
     assert np.array_equal(submission[ID],test[ID]) and submission[TARGET].between(0,1).all()
     replay=predict_submission(test)

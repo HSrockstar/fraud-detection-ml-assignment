@@ -55,7 +55,7 @@ XGBoost 和 CatBoost 必须通过实际 GPU 训练自检。正式实验遇到 GP
 - `report`：根据实际结果和已归档提交记录生成 Markdown、Word 内容源和图表；Word 文件另由 `scripts/build_docx.py` 构建。
 - `verify`：以首轮冻结清单为范围，复算指标、核对划分、重载模型并检查提交格式。已有选做结果时，同时复算其全部场景的折外指标。
 
-`all` 可从头执行以上步骤。已有冻结方案时，继续未完成的最终处理，并运行或复用选做实验后刷新报告与核验。根目录运行 pytest 默认只收集项目的 `tests/`。
+`all` 可从头执行以上步骤。干净 Git 副本保留发布报告和历史结果，缺少相应模型及预测缓存时，新运行自动写入 `artifacts/reproduction/`。数据仍放在项目的 `data/raw/`，先运行下载脚本记录 SHA-256，运行硬件检查脚本生成环境记录。第二轮命令会继续使用同一运行目录。解压提交包后，历史报告位于 `实验报告/`，新运行写入该副本的 `reports/`、`artifacts/` 和 `submissions/`。根目录运行 pytest 默认只收集 `tests/`。
 
 ## 手写逻辑回归与鲁棒性
 
@@ -79,7 +79,7 @@ XGBoost 和 CatBoost 必须通过实际 GPU 训练自检。正式实验遇到 GP
 
 | 目录或文件 | 内容 |
 |---|---|
-| `configs/` | 固定实验配置、四人名单，分工留白 |
+| `configs/` | 固定实验配置、四人名单及分工 |
 | `scripts/` | 环境、下载、GPU 核验与实验入口 |
 | `src/fraud/` | 数据、特征、模型、评估、优化、报告与核验代码 |
 | `tests/` | 防止预处理泄漏、划分混淆及无效概率的检查 |
@@ -91,9 +91,9 @@ XGBoost 和 CatBoost 必须通过实际 GPU 训练自检。正式实验遇到 GP
 | `submissions/round2_best.csv` | 加入三种神经网络比较后的第二轮提交文件 |
 | `作业要求/` | 教师原始要求和模板，保留原件 |
 
-首轮结果见 `reports/model_comparison.csv`、`reports/holdout_metrics.json`、`reports/selection.json` 和 `reports/verification.json`；第二轮结果另存于 `reports/round2/`。报告保留模板章节并改为分类任务；组员分工按用户要求暂时留白。
+首轮结果见 `reports/model_comparison.csv`、`reports/holdout_metrics.json`、`reports/selection.json` 和 `reports/verification.json`；第二轮结果另存于 `reports/round2/`。正式报告与分工以最新版 Word 为准。
 
-Word 报告根据 `reports/report_content.json` 和 `作业要求/分类实验报告样式模板.docx` 生成。该样式模板依据用户提供的上次 XACLE 报告提取，保留标题层级、三线表、正文与页码格式；教师原始模板保留。需要重建时，在具备 `requirements-docs.txt` 中可选依赖的 Python 中运行 `scripts/build_docx.py`；本次交付使用 Codex 文档运行时构建，并经 Word 渲染核验。报告与代码的课程要求对应关系见 `docs/作业要求核对.md`。提交前须补齐当前按要求留白的分工栏。
+[正式 Word 报告](reports/信用卡欺诈预测_分类实验报告.docx) 原样采用用户提供的《信用卡欺诈预测与分类模型比较》。Markdown、`report_content.json` 和 `figures/published/` 与正式稿同步。重新运行 `report` 会按当前运行结果生成复现报告。本机已有正式稿时，新报告写入 `artifacts/generated_report/`；干净副本写入其运行目录下的 `reports/`。如需将复现报告构建成 Word，先运行 `report`，再用装有 `requirements-docs.txt` 依赖的 Python 执行 `scripts/build_docx.py`。课程要求对应关系见 `docs/作业要求核对.md`。
 
 `scripts/package_assignment.py` 在实验和文档核验通过后创建作业 ZIP。ZIP 内的 `实验报告/` 保存报告与结果快照，重新运行源码时写入新的 `reports/`。包内同时保留 `experiments/s6e11/` 的脚本、说明和最终公开融合 CSV。提交包不包含原始数据与模型权重；恢复数据后运行 `all` 可重建课程主实验，后续五折实验另按其目录说明运行。
 

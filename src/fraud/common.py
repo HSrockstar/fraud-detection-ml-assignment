@@ -9,7 +9,9 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedKFold, train_test_split
 
-ROOT = Path(__file__).resolve().parents[2]
+from .paths import PROJECT_ROOT, RAW_DATA, run_root
+
+ROOT = run_root(PROJECT_ROOT)
 TARGET = "is_fraud"
 ID = "id"
 
@@ -20,7 +22,7 @@ def write_json(path: Path, value) -> None:
 
 
 def config() -> dict:
-    return json.loads((ROOT / "configs/experiment.json").read_text(encoding="utf-8"))
+    return json.loads((PROJECT_ROOT / "configs/experiment.json").read_text(encoding="utf-8"))
 
 
 def timestamp() -> str:
@@ -28,8 +30,8 @@ def timestamp() -> str:
 
 
 def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
-    raw = ROOT / "data/raw"
-    train, test = pd.read_csv(raw / "train.csv"), pd.read_csv(raw / "test.csv")
+    train = pd.read_csv(RAW_DATA / "train.csv")
+    test = pd.read_csv(RAW_DATA / "test.csv")
     if not set(train[TARGET].unique()) == {0, 1} or train[TARGET].isna().any():
         raise ValueError("训练标签必须是无缺失的二分类 0/1")
     if not train[ID].is_unique or not test[ID].is_unique:

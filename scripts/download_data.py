@@ -10,7 +10,10 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from fraud.paths import PROJECT_ROOT, RAW_DATA, run_root
+
+ROOT = run_root(PROJECT_ROOT)
 COMPETITION = "playground-series-s6e11"
 FILES = ("train.csv", "test.csv", "sample_submission.csv")
 
@@ -19,7 +22,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--force", action="store_true", help="重新下载并覆盖本项目的数据副本")
     args = parser.parse_args()
-    raw = ROOT / "data" / "raw"
+    raw = RAW_DATA
     raw.mkdir(parents=True, exist_ok=True)
     if args.force or not all((raw / name).exists() for name in FILES):
         from kaggle.api.kaggle_api_extended import KaggleApi
@@ -53,7 +56,7 @@ def main() -> None:
             for name in FILES
         },
     }
-    (ROOT / "reports").mkdir(exist_ok=True)
+    (ROOT / "reports").mkdir(parents=True, exist_ok=True)
     (ROOT / "reports" / "data_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )

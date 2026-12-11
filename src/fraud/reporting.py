@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import json
 import re
+from shutil import copyfile
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import PrecisionRecallDisplay, RocCurveDisplay, confusion_matrix
 
 from .common import ROOT, TARGET, config, plot_setup, write_json
+from .paths import PROJECT_ROOT, generated_report_dir
 
 LABELS = {"logistic_baseline": "逻辑回归", "tree_baseline": "决策树", "xgb_baseline": "XGBoost 基线", "cat_baseline": "CatBoost 基线", "xgb_tuned": "XGBoost 调参", "xgb_engineered": "XGBoost 特征工程", "xgb_target_encoded": "XGBoost 目标编码", "selected": "最终选择"}
 
@@ -75,7 +77,7 @@ def run():
     eda, env, selection, holdout, optimization = [read_json(n) for n in ["eda_summary.json", "environment.json", "selection.json", "holdout_metrics.json", "optimization.json"]]
     comparison = pd.read_csv(ROOT / "reports/model_comparison.csv")
     cfg = config()
-    team = json.loads((ROOT / "configs/team.json").read_text(encoding="utf-8"))
+    team = json.loads((PROJECT_ROOT / "configs/team.json").read_text(encoding="utf-8"))
     plots(comparison, holdout, selection)
     blocks = []
     def heading(text, level=1): blocks.append({"type": "heading", "level": level, "text": text})
@@ -208,7 +210,14 @@ def run():
             if block['headers'][1] == '测试 AUC':
                 caption = '首轮独立测试结果（各模型使用开发集选择的阈值）'
             block['caption'] = f"表 {table_no}  " + caption
-    write_json(ROOT / "reports/report_content.json", blocks)
+    output = generated_report_dir(ROOT)
+    if output != ROOT / "reports":
+        for block in blocks:
+            if block["type"] == "figure":
+                dest = output / block["path"]
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                copyfile(ROOT / "reports" / block["path"], dest)
+    write_json(output / "report_content.json", blocks)
     markdown = []
     for b in blocks:
         if b["type"] == "title": markdown.append("# " + b["text"])
@@ -220,5 +229,5 @@ def run():
         elif b["type"] == "table":
             if b.get("caption"): markdown.append(b["caption"])
             markdown.append("\n".join(["| " + " | ".join(b["headers"]) + " |", "| " + " | ".join(["---"] * len(b["headers"])) + " |"] + ["| " + " | ".join(str(c) for c in row) + " |" for row in b["rows"]]))
-    (ROOT / "reports/实验报告.md").write_text("\n\n".join(markdown)+"\n", encoding="utf-8")
-    print("报告正文和图表已按实际实验结果生成。", flush=True)
+    (output / "实验报告.md").write_text("\n\n".join(markdown)+"\n", encoding="utf-8")
+    print(f"本轮报告正文与图表：{output}", flush=True)

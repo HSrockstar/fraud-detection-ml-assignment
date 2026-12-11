@@ -9,6 +9,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from .common import ID, ROOT, TARGET, config, load_data, splits, timestamp, write_json
+from .paths import RAW_DATA
 from .evaluation import f1_threshold, metrics
 from .models import fit_model, predict
 
@@ -108,7 +109,7 @@ def run():
         gc.collect()
     final_probability = sum(test_probs[n] * w for n, w in selection["weights"].items())
     submission = pd.DataFrame({ID: test[ID], TARGET: final_probability})
-    sample = pd.read_csv(ROOT / "data/raw/sample_submission.csv")
+    sample = pd.read_csv(RAW_DATA / "sample_submission.csv")
     if list(submission.columns) != list(sample.columns) or not np.array_equal(submission[ID], sample[ID]):
         raise ValueError("提交列或 id 顺序不符合官方样例")
     if not np.isfinite(final_probability).all() or ((final_probability < 0) | (final_probability > 1)).any():

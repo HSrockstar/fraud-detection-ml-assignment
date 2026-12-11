@@ -173,6 +173,7 @@ def test_invalid_probability_is_rejected(probability):
 
 def test_split_is_disjoint_stratified_persistent_and_config_checked(tmp_path, monkeypatch):
     monkeypatch.setattr(common, "ROOT", tmp_path)
+    monkeypatch.setattr(common, "PROJECT_ROOT", tmp_path)
     (tmp_path / "configs").mkdir()
     configuration = {"seed": 42, "holdout_fraction": 0.2, "n_splits": 3}
     (tmp_path / "configs/experiment.json").write_text(json.dumps(configuration), encoding="utf-8")

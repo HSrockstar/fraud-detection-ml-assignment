@@ -12,9 +12,13 @@ from docx import Document
 from docx.shared import Inches
 from lxml import etree as ET
 
-ROOT = Path(__file__).resolve().parents[1]
-REFERENCE = ROOT / "作业要求/分类实验报告样式模板.docx"
-OUTPUT = ROOT / "reports/信用卡欺诈预测_分类实验报告.docx"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from fraud.paths import PROJECT_ROOT, REPORT_NAME, generated_report_dir, run_root
+
+ROOT = run_root(PROJECT_ROOT)
+REFERENCE = PROJECT_ROOT / "作业要求/分类实验报告样式模板.docx"
+REPORTS = generated_report_dir(ROOT)
+OUTPUT = REPORTS / REPORT_NAME
 QA = ROOT / "artifacts/document_qa"
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
@@ -156,7 +160,7 @@ def main():
     content_types = ET.fromstring(parts["[Content_Types].xml"])
     if not any(x.get("Extension") == "png" for x in content_types):
         ET.SubElement(content_types, f"{{{CT}}}Default", Extension="png", ContentType="image/png")
-    blocks = json.loads((ROOT / "reports/report_content.json").read_text(encoding="utf-8"))
+    blocks = json.loads((REPORTS / "report_content.json").read_text(encoding="utf-8"))
     scratch = Document()
     is_reference = False
     for i, block in enumerate(blocks):
@@ -181,7 +185,7 @@ def main():
             for node in equation_nodes(block['text']): math.append(node)
             body.append(item)
         elif kind == "figure":
-            path = ROOT / "reports" / block["path"]
+            path = REPORTS / block["path"]
             image = scratch.add_paragraph(); image.add_run().add_picture(str(path), width=Inches(6.0))
             item = copy.deepcopy(image._p)
             pp = el("pPr"); pp.append(el("jc", val="center")); pp.append(el("keepNext"))

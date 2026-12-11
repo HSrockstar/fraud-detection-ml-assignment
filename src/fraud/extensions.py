@@ -11,6 +11,7 @@ from sklearn.metrics import average_precision_score, log_loss, roc_auc_score
 from threadpoolctl import threadpool_limits
 
 from .common import ID, ROOT, TARGET, config, timestamp, write_json
+from .paths import PROJECT_ROOT, RAW_DATA
 from .experiments import development_data
 from .features import preprocessor
 from .models import fit_model, predict
@@ -120,8 +121,8 @@ def run():
     source_files = [
         "extensions.py", "scratch_logistic.py", "features.py", "models.py", "common.py",
     ]
-    fingerprint = {name: hashlib.sha256((ROOT / "src/fraud" / name).read_bytes()).hexdigest() for name in source_files}
-    with (ROOT / "data/raw/train.csv").open("rb") as source:
+    fingerprint = {name: hashlib.sha256((PROJECT_ROOT / "src/fraud" / name).read_bytes()).hexdigest() for name in source_files}
+    with (RAW_DATA / "train.csv").open("rb") as source:
         fingerprint["train.csv"] = hashlib.file_digest(source, "sha256").hexdigest()
     if result_path.exists() and prediction_path.exists():
         old = json.loads(result_path.read_text(encoding="utf-8"))

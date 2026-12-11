@@ -14,6 +14,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from .common import ID, ROOT, TARGET, config, load_data, splits, timestamp, write_json
+from .paths import PROJECT_ROOT
 from .evaluation import f1_threshold, metrics
 from .models import feature_importance, fit_model, predict
 
@@ -77,7 +78,7 @@ def run_cv(name, kind, params, features=False, after_freeze=False):
     threshold = f1_threshold(y, probabilities)
     pd.DataFrame({ID: dev[ID], "fold": folds, TARGET: y, "probability": probabilities}).to_parquet(folder / "oof.parquet", index=False)
     result = {"spec": spec, "config": cfg, "completed_at": timestamp(),
-              "source_sha256": {n: hashlib.sha256((ROOT / "src/fraud" / n).read_bytes()).hexdigest() for n in ["models.py", "features.py", "evaluation.py"]},
+              "source_sha256": {n: hashlib.sha256((PROJECT_ROOT / "src/fraud" / n).read_bytes()).hexdigest() for n in ["models.py", "features.py", "evaluation.py"]},
               "versions": {p: importlib.metadata.version(p) for p in ["numpy", "scikit-learn", "xgboost", "catboost"]},
               "folds": fold_results, "oof_default": metrics(y, probabilities), "oof_selected_threshold": metrics(y, probabilities, threshold),
               "mean_fold_auc": float(np.mean([f["metrics"]["roc_auc"] for f in fold_results])),

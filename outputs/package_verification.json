@@ -1,14 +1,57 @@
 {
-  "passed": true,
-  "checked_at_utc": "2026-11-24T02:41:06.707687+00:00",
-  "checked_files": 215,
-  "archive_bytes": 6053351,
-  "sha256": "b67b4089f72523e83d0757dd15951debeb158b301037c8e079e61510faf881d1",
-  "report_snapshot_separated": true,
+  "status": "verified",
+  "archive_sha256": "6531d8ffb0eab177e9a627785c6794194c7dc7bdfa12ffb75550d1035c45e507",
+  "checked_files": 229,
+  "archive_bytes": 6951740,
+  "archive_crc_passed": true,
   "all_archive_files_match_workspace": true,
   "source_ast_valid": true,
-  "document_pages": 14,
-  "public_blend_csv_matches_verified_sha256": true,
-  "current_workspace_unit_tests": 39,
-  "cold_experiment_rebuild_run_this_update": false
+  "document_pages": 15,
+  "clean_git_bootstrap_smoke_passed": true,
+  "checked_at_utc": "2026-12-11T04:30:27.128762+00:00",
+  "published_docx_sha256": "04d10bc85d2434cc09d0d362331ff23b29473b8fee8a43c0d6ef7b55fbaaa094",
+  "cold_course_rebuild_passed": true,
+  "cold_course_checks": 11,
+  "cold_course_holdout_auc": 0.952025157284608,
+  "cold_course_submission_rows": 299984,
+  "cold_extension_conditions": 22,
+  "cold_extension_max_metric_difference": 0.0,
+  "cold_generated_docx_opened": true,
+  "cold_training_archive_sha256": "3ef5bf22859b181d907216538c9185808b7489ec9ccc86517ffde40edd9b6931",
+  "archive_changes_after_training_start": [
+    "scripts/predict.py",
+    "src/fraud/neural_finalize.py",
+    "tests/test_reproduction_paths.py"
+  ],
+  "passed": true,
+  "final_zip_unit_tests": 43,
+  "cli_prediction_max_absolute_errors": {
+    "zip_round1": 0.0,
+    "zip_round2": 2.5190412998199463e-05,
+    "git_round1": 0.0,
+    "git_round2": 2.5190412998199463e-05
+  },
+  "round2_cli_tolerance": {
+    "absolute": 0.0002,
+    "relative": 0.001
+  },
+  "cold_round2_models": [
+    "ft_transformer",
+    "mlp",
+    "tabm"
+  ],
+  "cold_round2_rebuild_passed": true,
+  "round2_protocol_created_automatically": true,
+  "final_archive_round2_blend_finalize_verify_report_passed": true,
+  "cold_round2_checks": 6,
+  "cold_round2_oof_auc": 0.9463562039015223,
+  "cold_round2_weights": {
+    "tree_round1": 0.9,
+    "tabm": 0.1
+  },
+  "cold_round2_submission_rows": 299984,
+  "cold_round2_submission_reload_max_error": 2.220446049250313e-16,
+  "cold_round2_generated_docx_opened": true,
+  "later_competition_exploration_cold_rebuilt": false,
+  "cold_training_archive_unit_tests": 42
 }

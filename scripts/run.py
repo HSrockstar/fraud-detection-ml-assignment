@@ -13,6 +13,7 @@ def main():
     args = parser.parse_args()
     from fraud import eda, experiments
 
+    print(f"本次运行目录：{experiments.ROOT}", flush=True)
     frozen = (experiments.ROOT / "reports/selection.json").exists()
     if args.stage == "eda" or (args.stage == "all" and not frozen):
         eda.run()

@@ -15,6 +15,7 @@ import torch
 from sklearn.model_selection import train_test_split
 
 from .common import ID, ROOT, TARGET, config, load_data, splits, timestamp, write_json
+from .paths import PROJECT_ROOT
 from .evaluation import f1_threshold, metrics
 from .neural import fit_network, predict_frame, restore_network
 
@@ -23,7 +24,7 @@ ARTIFACTS = ROOT / "artifacts/round2"
 
 
 def neural_config():
-    return json.loads((ROOT / "configs/neural_round2.json").read_text(encoding="utf-8"))
+    return json.loads((PROJECT_ROOT / "configs/neural_round2.json").read_text(encoding="utf-8"))
 
 
 def environment():
@@ -100,7 +101,7 @@ def benchmark():
 def run_cv(kind):
     cfg = neural_config()
     params = cfg["models"][kind]
-    source_hash = hashlib.sha256((ROOT / "src/fraud/neural.py").read_bytes()).hexdigest()
+    source_hash = hashlib.sha256((PROJECT_ROOT / "src/fraud/neural.py").read_bytes()).hexdigest()
     signature = {"configuration": cfg, "kind": kind, "source_sha256": source_hash, "versions": environment()["packages"], "torch": torch.__version__}
     path = REPORTS / f"{kind}.json"
     if path.exists():

@@ -1,6 +1,22 @@
 [
-  {"name": "胡懿晨", "student_id": "2452273", "contribution": ""},
-  {"name": "董熙远", "student_id": "2452060", "contribution": ""},
-  {"name": "张哲豪", "student_id": "2453780", "contribution": ""},
-  {"name": "张梓桑", "student_id": "2451982", "contribution": ""}
+  {
+    "name": "胡懿晨",
+    "student_id": "2452273",
+    "contribution": "负责项目统筹和代码仓库搭建，统一数据划分与评估流程，建立逻辑回归和决策树基线，比较两种模型的误报与漏报。"
+  },
+  {
+    "name": "董熙远",
+    "student_id": "2452060",
+    "contribution": "负责 XGBoost 和 CatBoost 的训练与比较，检验目标编码和树深的影响，并完成多层感知机、FT-Transformer 和 TabM 的对照实验。"
+  },
+  {
+    "name": "张哲豪",
+    "student_id": "2453780",
+    "contribution": "负责搭建使用数值特征和折内欺诈率的加性样条网络，以五折实验检验八维交互项。分析两类模型共同低估的欺诈交易，训练配对排序模型，检验调整排名能否改善识别效果。"
+  },
+  {
+    "name": "张梓桑",
+    "student_id": "2451982",
+    "contribution": "负责资料搜集与参考文献整理，校订报告文字并统一排版。"
+  }
 ]
